@@ -1,0 +1,37 @@
+# Ogni notte scarica i prezzi Cardmarket e ripubblica l'app.
+# Se lo scaricamento non riesce, online resta la versione del giorno prima.
+name: Prezzi e sito
+on:
+  schedule:
+    - cron: '17 4 * * *' # 5:17 in Italia d'inverno, 6:17 d'estate
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+concurrency:
+  group: sito
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.sito.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Scarica i prezzi
+        run: python3 strumenti/aggiorna.py
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: app
+      - id: sito
+        uses: actions/deploy-pages@v5
+      - name: Tieni acceso l'aggiornamento notturno
+        if: github.event_name == 'schedule'
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/prezzi.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

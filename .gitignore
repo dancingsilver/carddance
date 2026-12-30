@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+.claude/
+.aggiorna-*/
+# generati ogni notte da strumenti/aggiorna.py
+app/dati/*
+!app/dati/cardtrader.js
+# prova locale, non serve al sito
+strumenti/prova_cardtrader.py
+# copie della collezione: mai online
+collezione-*.json
